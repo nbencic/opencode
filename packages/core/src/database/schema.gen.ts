@@ -301,6 +301,23 @@ const schema: Omit<DatabaseMigration.Imperative, "id"> = {
         );
       `)
       yield* tx.run(`
+        CREATE TABLE \`private_session_message\` (
+          \`id\` text PRIMARY KEY,
+          \`session_id\` text NOT NULL,
+          \`seq\` integer NOT NULL,
+          \`envelope\` text NOT NULL,
+          CONSTRAINT \`fk_private_session_message_session_id_private_session_id_fk\` FOREIGN KEY (\`session_id\`) REFERENCES \`private_session\`(\`id\`) ON DELETE CASCADE
+        );
+      `)
+      yield* tx.run(`
+        CREATE TABLE \`private_session\` (
+          \`id\` text PRIMARY KEY,
+          \`day\` text NOT NULL,
+          \`key_slot\` text NOT NULL,
+          \`metadata\` text NOT NULL
+        );
+      `)
+      yield* tx.run(`
         CREATE TABLE \`session_asset\` (
           \`id\` text PRIMARY KEY,
           \`session_id\` text NOT NULL,
@@ -465,6 +482,10 @@ const schema: Omit<DatabaseMigration.Imperative, "id"> = {
       yield* tx.run(`CREATE INDEX \`blob_ref_v2_session_seq_idx\` ON \`blob_ref_v2\` (\`session_id\`,\`seq\`);`)
       yield* tx.run(`CREATE INDEX \`blob_ref_hash_idx\` ON \`blob_ref\` (\`hash\`);`)
       yield* tx.run(`CREATE INDEX \`blob_ref_session_seq_idx\` ON \`blob_ref\` (\`session_id\`,\`seq\`);`)
+      yield* tx.run(
+        `CREATE UNIQUE INDEX \`private_session_message_session_seq_idx\` ON \`private_session_message\` (\`session_id\`,\`seq\`);`,
+      )
+      yield* tx.run(`CREATE INDEX \`private_session_day_idx\` ON \`private_session\` (\`day\`);`)
       yield* tx.run(
         `CREATE INDEX \`session_asset_session_seq_idx\` ON \`session_asset\` (\`session_id\`,\`seq\`,\`position\`);`,
       )

@@ -19,6 +19,7 @@ import type { Session } from "@opencode/schema/session"
 import type { CompactionPayload, MovePayload, SyntheticPayload } from "@opencode/schema/session-inbox"
 import type { RevertV1 } from "@opencode/schema/session-revert"
 import type { SessionAsset } from "@opencode/schema/session-asset"
+import type { PrivateSessionSchema } from "@opencode/schema/private-session"
 import type { Schema } from "effect"
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
@@ -302,4 +303,33 @@ export const SessionAssetTable = sqliteTable(
     index("session_asset_session_key_idx").on(table.session_id, table.key),
     index("session_asset_blob_idx").on(table.blob_id),
   ],
+)
+
+/**
+ * Password-protected private sessions. No plaintext metadata or message content is stored here: `key_slot` holds
+ * the Argon2id key slot wrapping the session DEK, and `metadata` is the sealed metadata envelope.
+ */
+export const PrivateSessionTable = sqliteTable(
+  "private_session",
+  {
+    id: text().primaryKey(),
+    day: text().notNull(),
+    key_slot: text({ mode: "json" }).$type<PrivateSessionSchema.KeySlot>().notNull(),
+    metadata: text().notNull(),
+  },
+  (table) => [index("private_session_day_idx").on(table.day)],
+)
+
+/** One sealed message record per row; `envelope` is the JSON ciphertext envelope sealed with the session DEK. */
+export const PrivateSessionMessageTable = sqliteTable(
+  "private_session_message",
+  {
+    id: text().primaryKey(),
+    session_id: text()
+      .notNull()
+      .references(() => PrivateSessionTable.id, { onDelete: "cascade" }),
+    seq: integer().notNull(),
+    envelope: text().notNull(),
+  },
+  (table) => [uniqueIndex("private_session_message_session_seq_idx").on(table.session_id, table.seq)],
 )

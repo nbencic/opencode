@@ -19,6 +19,7 @@ import { PtyTicket } from "@opencode/core/pty/ticket"
 import { PersistentPty } from "@opencode/core/persistent-pty"
 import { Project } from "@opencode/core/project"
 import { BlobStore } from "@opencode/core/blob-store"
+import { PrivateSession } from "@opencode/core/session/private"
 import { VideoGeneration } from "@opencode/core/video-generation"
 import { Worktree } from "@opencode/core/worktree"
 import { Session } from "@opencode/core/session"
@@ -117,6 +118,7 @@ const applicationServiceNodes = [
   Automation.node,
   // Read by the blob route.
   BlobStore.node,
+  PrivateSession.node,
   // Started with the server, so its leader election and polling resume jobs even before anyone calls the video API.
   VideoGeneration.node,
   SessionSearchBuild.node,

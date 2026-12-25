@@ -10,6 +10,7 @@ import { Agent } from "../agent.js"
 import { App } from "../app.js"
 import { Artifact } from "../artifact.js"
 import { BlobStore } from "../blob-store.js"
+import { PrivateSession } from "../session/private.js"
 import { Model } from "../model.js"
 import { Provider } from "../provider.js"
 import { Command } from "../command.js"
@@ -146,6 +147,7 @@ const nodes = [
   AppProcess.node,
   BrowserTunnelGateway.node,
   BlobStore.node,
+  PrivateSession.node,
   ClaudeWebSearch.node,
   CodeModeAgents.node,
   CodeModeRepl.node,

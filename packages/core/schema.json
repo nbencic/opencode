@@ -1,8 +1,8 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "84cdee43-fdf1-4e5d-a919-5e126244029f",
-  "prevIds": ["6814a1c8-6a05-4747-aee2-8518bfc79597"],
+  "id": "5850d066-6cfd-435e-bd64-b6eaf38523d9",
+  "prevIds": ["84cdee43-fdf1-4e5d-a919-5e126244029f"],
   "ddl": [
     {
       "name": "account_state",
@@ -102,6 +102,14 @@
     },
     {
       "name": "blob",
+      "entityType": "tables"
+    },
+    {
+      "name": "private_session_message",
+      "entityType": "tables"
+    },
+    {
+      "name": "private_session",
       "entityType": "tables"
     },
     {
@@ -1914,6 +1922,86 @@
       "generated": null,
       "name": "id",
       "entityType": "columns",
+      "table": "private_session_message"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "session_id",
+      "entityType": "columns",
+      "table": "private_session_message"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "seq",
+      "entityType": "columns",
+      "table": "private_session_message"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "envelope",
+      "entityType": "columns",
+      "table": "private_session_message"
+    },
+    {
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "id",
+      "entityType": "columns",
+      "table": "private_session"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "day",
+      "entityType": "columns",
+      "table": "private_session"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "key_slot",
+      "entityType": "columns",
+      "table": "private_session"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "metadata",
+      "entityType": "columns",
+      "table": "private_session"
+    },
+    {
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "id",
+      "entityType": "columns",
       "table": "session_asset"
     },
     {
@@ -3001,6 +3089,17 @@
     },
     {
       "columns": ["session_id"],
+      "tableTo": "private_session",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "nameExplicit": false,
+      "name": "fk_private_session_message_session_id_private_session_id_fk",
+      "entityType": "fks",
+      "table": "private_session_message"
+    },
+    {
+      "columns": ["session_id"],
       "tableTo": "session_v2",
       "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
@@ -3281,6 +3380,20 @@
       "nameExplicit": false,
       "name": "blob_pk",
       "table": "blob",
+      "entityType": "pks"
+    },
+    {
+      "columns": ["id"],
+      "nameExplicit": false,
+      "name": "private_session_message_pk",
+      "table": "private_session_message",
+      "entityType": "pks"
+    },
+    {
+      "columns": ["id"],
+      "nameExplicit": false,
+      "name": "private_session_pk",
+      "table": "private_session",
       "entityType": "pks"
     },
     {
@@ -3655,6 +3768,38 @@
       "name": "blob_ref_session_seq_idx",
       "entityType": "indexes",
       "table": "blob_ref"
+    },
+    {
+      "columns": [
+        {
+          "value": "session_id",
+          "isExpression": false
+        },
+        {
+          "value": "seq",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "origin": "manual",
+      "name": "private_session_message_session_seq_idx",
+      "entityType": "indexes",
+      "table": "private_session_message"
+    },
+    {
+      "columns": [
+        {
+          "value": "day",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "name": "private_session_day_idx",
+      "entityType": "indexes",
+      "table": "private_session"
     },
     {
       "columns": [
