@@ -13,6 +13,7 @@ export const SALT_BYTES = 16
 export const DEK_BYTES = 32
 export const NONCE_BYTES = 12
 export const TAG_BYTES = 16
+export const RECOVERY_CODE_BYTES = 32
 
 const ENVELOPE_VERSION = 1 as const
 const ALGORITHM = "aes-256-gcm"
@@ -35,8 +36,15 @@ const aad = {
   vault: (sessionID: string) => `private-session:${sessionID}:vault`,
   metadata: (sessionID: string) => `private-session:${sessionID}:metadata`,
   message: (sessionID: string, messageID: string) => `private-session:${sessionID}:message:${messageID}`,
+  blobMetadata: (sessionID: string, blobID: string) => `private-session:${sessionID}:blob:${blobID}:metadata`,
+  blobContent: (sessionID: string, blobID: string) => `private-session:${sessionID}:blob:${blobID}:content`,
 }
 export { aad }
+
+/** A high-entropy recovery code: 32 random bytes as unpadded base64url (43 characters). */
+export function generateRecoveryCode(): string {
+  return randomBytes(RECOVERY_CODE_BYTES).toString("base64url")
+}
 
 function decodeBase64(value: string, expected: number | undefined, field: string): Buffer {
   const bytes = Buffer.from(value, "base64")

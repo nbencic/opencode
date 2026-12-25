@@ -19,7 +19,6 @@ import type { Session } from "@opencode/schema/session"
 import type { CompactionPayload, MovePayload, SyntheticPayload } from "@opencode/schema/session-inbox"
 import type { RevertV1 } from "@opencode/schema/session-revert"
 import type { SessionAsset } from "@opencode/schema/session-asset"
-import type { PrivateSessionSchema } from "@opencode/schema/private-session"
 import type { Schema } from "effect"
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
@@ -314,7 +313,7 @@ export const PrivateSessionTable = sqliteTable(
   {
     id: text().primaryKey(),
     day: text().notNull(),
-    key_slot: text({ mode: "json" }).$type<PrivateSessionSchema.KeySlot>().notNull(),
+    key_slot: text().notNull(),
     metadata: text().notNull(),
   },
   (table) => [index("private_session_day_idx").on(table.day)],
@@ -333,3 +332,26 @@ export const PrivateSessionMessageTable = sqliteTable(
   },
   (table) => [uniqueIndex("private_session_message_session_seq_idx").on(table.session_id, table.seq)],
 )
+
+/** Sealed attachments belonging to a private session. Both metadata and content are ciphertext envelopes. */
+export const PrivateSessionBlobTable = sqliteTable(
+  "private_session_blob",
+  {
+    id: text().primaryKey(),
+    session_id: text()
+      .notNull()
+      .references(() => PrivateSessionTable.id, { onDelete: "cascade" }),
+    seq: integer().notNull(),
+    metadata: text().notNull(),
+    content: text().notNull(),
+  },
+  (table) => [uniqueIndex("private_session_blob_session_seq_idx").on(table.session_id, table.seq)],
+)
+
+/** A recovery key slot wrapping the same DEK under a high-entropy recovery code instead of the password. */
+export const PrivateSessionRecoveryTable = sqliteTable("private_session_recovery", {
+  session_id: text()
+    .primaryKey()
+    .references(() => PrivateSessionTable.id, { onDelete: "cascade" }),
+  key_slot: text().notNull(),
+})

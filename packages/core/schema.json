@@ -1,8 +1,8 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "5850d066-6cfd-435e-bd64-b6eaf38523d9",
-  "prevIds": ["84cdee43-fdf1-4e5d-a919-5e126244029f"],
+  "id": "8503c826-1dd9-4a7b-802a-e5f7a459a90d",
+  "prevIds": ["5850d066-6cfd-435e-bd64-b6eaf38523d9"],
   "ddl": [
     {
       "name": "account_state",
@@ -105,7 +105,15 @@
       "entityType": "tables"
     },
     {
+      "name": "private_session_blob",
+      "entityType": "tables"
+    },
+    {
       "name": "private_session_message",
+      "entityType": "tables"
+    },
+    {
+      "name": "private_session_recovery",
       "entityType": "tables"
     },
     {
@@ -1922,6 +1930,56 @@
       "generated": null,
       "name": "id",
       "entityType": "columns",
+      "table": "private_session_blob"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "session_id",
+      "entityType": "columns",
+      "table": "private_session_blob"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "seq",
+      "entityType": "columns",
+      "table": "private_session_blob"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "metadata",
+      "entityType": "columns",
+      "table": "private_session_blob"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "content",
+      "entityType": "columns",
+      "table": "private_session_blob"
+    },
+    {
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "id",
+      "entityType": "columns",
       "table": "private_session_message"
     },
     {
@@ -1953,6 +2011,26 @@
       "name": "envelope",
       "entityType": "columns",
       "table": "private_session_message"
+    },
+    {
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "session_id",
+      "entityType": "columns",
+      "table": "private_session_recovery"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "key_slot",
+      "entityType": "columns",
+      "table": "private_session_recovery"
     },
     {
       "type": "text",
@@ -3094,9 +3172,31 @@
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
+      "name": "fk_private_session_blob_session_id_private_session_id_fk",
+      "entityType": "fks",
+      "table": "private_session_blob"
+    },
+    {
+      "columns": ["session_id"],
+      "tableTo": "private_session",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "nameExplicit": false,
       "name": "fk_private_session_message_session_id_private_session_id_fk",
       "entityType": "fks",
       "table": "private_session_message"
+    },
+    {
+      "columns": ["session_id"],
+      "tableTo": "private_session",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "nameExplicit": false,
+      "name": "fk_private_session_recovery_session_id_private_session_id_fk",
+      "entityType": "fks",
+      "table": "private_session_recovery"
     },
     {
       "columns": ["session_id"],
@@ -3385,8 +3485,22 @@
     {
       "columns": ["id"],
       "nameExplicit": false,
+      "name": "private_session_blob_pk",
+      "table": "private_session_blob",
+      "entityType": "pks"
+    },
+    {
+      "columns": ["id"],
+      "nameExplicit": false,
       "name": "private_session_message_pk",
       "table": "private_session_message",
+      "entityType": "pks"
+    },
+    {
+      "columns": ["session_id"],
+      "nameExplicit": false,
+      "name": "private_session_recovery_pk",
+      "table": "private_session_recovery",
       "entityType": "pks"
     },
     {
@@ -3768,6 +3882,24 @@
       "name": "blob_ref_session_seq_idx",
       "entityType": "indexes",
       "table": "blob_ref"
+    },
+    {
+      "columns": [
+        {
+          "value": "session_id",
+          "isExpression": false
+        },
+        {
+          "value": "seq",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "origin": "manual",
+      "name": "private_session_blob_session_seq_idx",
+      "entityType": "indexes",
+      "table": "private_session_blob"
     },
     {
       "columns": [

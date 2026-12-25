@@ -68,6 +68,27 @@ export const Summary = Schema.Struct({
   unlocked: Schema.Boolean,
 }).annotate({ identifier: "PrivateSession.Summary" })
 
+/** Public description of one encrypted attachment blob. */
+export interface BlobInfo extends Schema.Schema.Type<typeof BlobInfo> {}
+export const BlobInfo = Schema.Struct({
+  id: Schema.String,
+  sessionID: Schema.String,
+  seq: Schema.Finite,
+  size: Schema.Finite,
+  name: Schema.optional(Schema.String),
+  mime: Schema.optional(Schema.String),
+  metadata: Schema.optional(Schema.Unknown),
+}).annotate({ identifier: "PrivateSession.BlobInfo" })
+
+/** One encrypted blob in an export bundle: sealed metadata plus sealed raw bytes. */
+export interface BlobEntry extends Schema.Schema.Type<typeof BlobEntry> {}
+export const BlobEntry = Schema.Struct({
+  id: Schema.String,
+  seq: Schema.Finite,
+  metadata: Envelope,
+  content: Envelope,
+}).annotate({ identifier: "PrivateSession.BlobEntry" })
+
 /** Portable ciphertext-only bundle for encrypted session export and import. */
 export interface ExportBundle extends Schema.Schema.Type<typeof ExportBundle> {}
 export const ExportBundle = Schema.Struct({
@@ -83,4 +104,5 @@ export const ExportBundle = Schema.Struct({
       envelope: Envelope,
     }),
   ),
+  blobs: Schema.optional(Schema.Array(BlobEntry)),
 }).annotate({ identifier: "PrivateSession.ExportBundle" })
