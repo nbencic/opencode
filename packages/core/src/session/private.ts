@@ -129,6 +129,15 @@ export interface ConvertInput {
   readonly salt?: Uint8Array
 }
 
+export interface RotateInput {
+  readonly sessionID: string
+  readonly password: string
+  readonly newPassword?: string
+  readonly kdf?: Partial<KdfParams>
+  readonly salt?: Uint8Array
+  readonly recoveryCode?: string
+}
+
 export interface Interface {
   readonly create: (input: CreateInput) => Effect.Effect<Summary, AlreadyExistsError | InvalidInputError>
   readonly list: () => Effect.Effect<Summary[]>
@@ -173,6 +182,12 @@ export interface Interface {
   readonly convert: (
     input: ConvertInput,
   ) => Effect.Effect<Summary, NotFoundError | AlreadyExistsError | InvalidInputError>
+  readonly rotate: (
+    input: RotateInput,
+  ) => Effect.Effect<
+    Summary,
+    NotFoundError | InvalidPasswordError | InvalidInputError | CorruptError | InvalidRecoveryCodeError
+  >
 }
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/PrivateSession") {}
@@ -1017,6 +1032,186 @@ const initialize = Effect.gen(function* () {
       yield* db.run(sql`VACUUM`).pipe(Effect.orDie)
       yield* db.all(sql`PRAGMA wal_checkpoint(TRUNCATE)`).pipe(Effect.orDie)
       return { id: input.sessionID, day, unlocked: false }
+    }),
+
+    rotate: Effect.fn("PrivateSession.rotate")(function* (input): Effect.fn.Return<
+      Summary,
+      NotFoundError | InvalidPasswordError | InvalidInputError | CorruptError | InvalidRecoveryCodeError
+    > {
+      const row = yield* sessionRow(input.sessionID)
+      if (row === undefined) return yield* new NotFoundError({ sessionID: input.sessionID })
+      const primarySlot = yield* Effect.try({
+        try: () => Vault.decodeKeySlot(row.key_slot),
+        catch: () => new CorruptError({ sessionID: input.sessionID }),
+      })
+      const oldDek = yield* Effect.try({
+        try: () => Vault.unwrapKeySlot(input.sessionID, primarySlot, input.password),
+        catch: (error) =>
+          error instanceof Vault.PasswordError
+            ? new InvalidPasswordError({ sessionID: input.sessionID })
+            : new CorruptError({ sessionID: input.sessionID }),
+      })
+      yield* Effect.gen(function* () {
+        if (input.newPassword !== undefined) {
+          if (typeof input.newPassword !== "string" || input.newPassword.length === 0)
+            return yield* new InvalidInputError({ message: "new password must not be empty" })
+        }
+        yield* validateKeyOptions(input.kdf, input.salt)
+
+        const metadata = yield* decryptMetadata(input.sessionID, oldDek, row.metadata)
+        const messageRows = yield* db
+          .select({ id: PrivateSessionMessageTable.id, envelope: PrivateSessionMessageTable.envelope })
+          .from(PrivateSessionMessageTable)
+          .where(eq(PrivateSessionMessageTable.session_id, input.sessionID))
+          .orderBy(asc(PrivateSessionMessageTable.seq))
+          .all()
+          .pipe(Effect.orDie)
+        const messages: Array<{ readonly id: string; readonly content: MessageContent }> = []
+        for (const message of messageRows) {
+          messages.push({
+            id: message.id,
+            content: yield* decryptMessage(input.sessionID, oldDek, message),
+          })
+        }
+        const blobRows = yield* db
+          .select({
+            id: PrivateSessionBlobTable.id,
+            metadata: PrivateSessionBlobTable.metadata,
+            content: PrivateSessionBlobTable.content,
+          })
+          .from(PrivateSessionBlobTable)
+          .where(eq(PrivateSessionBlobTable.session_id, input.sessionID))
+          .orderBy(asc(PrivateSessionBlobTable.seq))
+          .all()
+          .pipe(Effect.orDie)
+        const blobs: Array<{
+          readonly id: string
+          readonly metadata: {
+            readonly name?: string
+            readonly mime?: string
+            readonly size: number
+            readonly metadata?: unknown
+          }
+          readonly data: Uint8Array
+        }> = []
+        for (const blob of blobRows) {
+          blobs.push({
+            id: blob.id,
+            metadata: yield* decryptBlobMetadata(input.sessionID, blob.id, oldDek, blob.metadata),
+            data: yield* decryptBlobContent(input.sessionID, blob.id, oldDek, blob.content),
+          })
+        }
+
+        const recoveryRow = yield* db
+          .select()
+          .from(PrivateSessionRecoveryTable)
+          .where(eq(PrivateSessionRecoveryTable.session_id, input.sessionID))
+          .get()
+          .pipe(Effect.orDie)
+        let recoverySlot: PrivateSessionSchema.KeySlot | undefined
+        if (recoveryRow !== undefined && input.recoveryCode !== undefined) {
+          recoverySlot = yield* Effect.try({
+            try: () => Vault.decodeKeySlot(recoveryRow.key_slot),
+            catch: () => new CorruptError({ sessionID: input.sessionID }),
+          })
+          const check = yield* Effect.try({
+            try: () => Vault.unwrapKeySlot(input.sessionID, recoverySlot!, input.recoveryCode!),
+            catch: (error) =>
+              error instanceof Vault.PasswordError
+                ? new InvalidRecoveryCodeError({ sessionID: input.sessionID })
+                : new CorruptError({ sessionID: input.sessionID }),
+          })
+          check.fill(0)
+        }
+
+        const params = input.kdf === undefined ? primarySlot.params : { ...Vault.KDF_DEFAULTS, ...input.kdf }
+        const created = yield* Effect.try({
+          try: () =>
+            Vault.createKeySlot(input.sessionID, input.newPassword ?? input.password, {
+              params,
+              salt: input.salt,
+            }),
+          catch: invalidInput,
+        })
+        yield* Effect.gen(function* () {
+          const sealed = yield* Effect.try({
+            try: () => {
+              const metadataEnvelope = Vault.encodeEnvelope(
+                Vault.sealJson(created.dek, Vault.aad.metadata(input.sessionID), metadata),
+              )
+              const messageEnvelopes = messages.map((message) => ({
+                id: message.id,
+                envelope: Vault.encodeEnvelope(
+                  Vault.sealJson(created.dek, Vault.aad.message(input.sessionID, message.id), message.content),
+                ),
+              }))
+              const blobEnvelopes = blobs.map((blob) => ({
+                id: blob.id,
+                metadata: Vault.encodeEnvelope(
+                  Vault.sealJson(created.dek, Vault.aad.blobMetadata(input.sessionID, blob.id), blob.metadata),
+                ),
+                content: Vault.encodeEnvelope(
+                  Vault.seal(created.dek, Vault.aad.blobContent(input.sessionID, blob.id), blob.data),
+                ),
+              }))
+              const recoveryKeySlot = recoverySlot
+                ? Vault.encodeKeySlot(
+                    Vault.createKeySlot(input.sessionID, input.recoveryCode!, {
+                      params: recoverySlot.params,
+                      dek: created.dek,
+                    }).keySlot,
+                  )
+                : undefined
+              return { metadataEnvelope, messageEnvelopes, blobEnvelopes, recoveryKeySlot }
+            },
+            catch: invalidInput,
+          })
+          yield* db
+            .transaction(() =>
+              Effect.gen(function* () {
+                yield* db
+                  .update(PrivateSessionTable)
+                  .set({
+                    key_slot: Vault.encodeKeySlot(created.keySlot),
+                    metadata: sealed.metadataEnvelope,
+                  })
+                  .where(eq(PrivateSessionTable.id, input.sessionID))
+                  .run()
+                for (const message of sealed.messageEnvelopes) {
+                  yield* db
+                    .update(PrivateSessionMessageTable)
+                    .set({ envelope: message.envelope })
+                    .where(eq(PrivateSessionMessageTable.id, message.id))
+                    .run()
+                }
+                for (const blob of sealed.blobEnvelopes) {
+                  yield* db
+                    .update(PrivateSessionBlobTable)
+                    .set({ metadata: blob.metadata, content: blob.content })
+                    .where(eq(PrivateSessionBlobTable.id, blob.id))
+                    .run()
+                }
+                if (recoveryRow !== undefined) {
+                  if (sealed.recoveryKeySlot !== undefined) {
+                    yield* db
+                      .update(PrivateSessionRecoveryTable)
+                      .set({ key_slot: sealed.recoveryKeySlot })
+                      .where(eq(PrivateSessionRecoveryTable.session_id, input.sessionID))
+                      .run()
+                  } else {
+                    yield* db
+                      .delete(PrivateSessionRecoveryTable)
+                      .where(eq(PrivateSessionRecoveryTable.session_id, input.sessionID))
+                      .run()
+                  }
+                }
+              }),
+            )
+            .pipe(Effect.orDie)
+        }).pipe(Effect.ensuring(Effect.sync(() => created.dek.fill(0))))
+        dropEntry(input.sessionID)
+      }).pipe(Effect.ensuring(Effect.sync(() => oldDek.fill(0))))
+      return { id: row.id, day: row.day, unlocked: false }
     }),
   })
 })
