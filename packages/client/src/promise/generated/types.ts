@@ -375,6 +375,32 @@ export type ProjectCommands = { start?: string }
 
 export type ProjectTime = { created: number; updated: number; active: number; archived?: number }
 
+export type PrivateSessionSummary = { id: string; day: string; unlocked: boolean }
+
+export type PrivateSessionMetadata = {
+  title: string
+  directory: string
+  model?: { providerID: string; id: string; variant?: string | undefined } | undefined
+  agent?: string | undefined
+  parentID?: string | undefined
+}
+
+export type PrivateSessionMessageRole = "user" | "assistant" | "system"
+
+export type PrivateSessionKdfParams = { memory: number; passes: number; parallelism: number }
+
+export type PrivateSessionEnvelope = { v: 1; alg: "aes-256-gcm"; nonce: string; ciphertext: string }
+
+export type PrivateSessionBlobInfo = {
+  id: string
+  sessionID: string
+  seq: number
+  size: number
+  name?: string | undefined
+  mime?: string | undefined
+  metadata?: any | undefined
+}
+
 export type PermissionID = string
 
 export type PermissionSource = { type: "tool"; messageID: string; id: string }
@@ -1110,6 +1136,29 @@ export type Project = {
   commands?: ProjectCommands
   time: ProjectTime
   sandboxes: Array<string>
+}
+
+export type PrivateSessionMessageContent = {
+  id: string
+  role: PrivateSessionMessageRole
+  text: string
+  time: number
+  metadata?: any | undefined
+}
+
+export type PrivateSessionKeySlot = {
+  v: 1
+  alg: "argon2id"
+  params: PrivateSessionKdfParams
+  salt: string
+  dek: PrivateSessionEnvelope
+}
+
+export type PrivateSessionBlobEntry = {
+  id: string
+  seq: number
+  metadata: PrivateSessionEnvelope
+  content: PrivateSessionEnvelope
 }
 
 export type PermissionRequest = {
@@ -2696,6 +2745,16 @@ export type CredentialValue = CredentialOAuth | CredentialKey | CredentialExtern
 
 export type ConnectionInfo = ConnectionCredentialInfo | ConnectionEnvInfo
 
+export type PrivateSessionExportBundle = {
+  format: "opencode-private-session"
+  version: 1
+  session: { id: string; day: string }
+  keySlot: PrivateSessionKeySlot
+  metadata: PrivateSessionEnvelope
+  messages: Array<{ id: string; seq: number; envelope: PrivateSessionEnvelope }>
+  blobs?: Array<PrivateSessionBlobEntry> | undefined
+}
+
 export type PtyCreated = {
   id: EventID
   created: number
@@ -3890,6 +3949,63 @@ export type ProjectNotFoundError = {
 export const isProjectNotFoundError = (value: unknown): value is ProjectNotFoundError =>
   typeof value === "object" && value !== null && "_tag" in value && value["_tag"] === "ProjectNotFoundError"
 
+export type PrivateSessionInvalidPasswordError = {
+  readonly _tag: "PrivateSessionInvalidPasswordError"
+  readonly sessionID: string
+  readonly message: string
+}
+export const isPrivateSessionInvalidPasswordError = (value: unknown): value is PrivateSessionInvalidPasswordError =>
+  typeof value === "object" &&
+  value !== null &&
+  "_tag" in value &&
+  value["_tag"] === "PrivateSessionInvalidPasswordError"
+
+export type PrivateSessionInvalidRecoveryCodeError = {
+  readonly _tag: "PrivateSessionInvalidRecoveryCodeError"
+  readonly sessionID: string
+  readonly message: string
+}
+export const isPrivateSessionInvalidRecoveryCodeError = (
+  value: unknown,
+): value is PrivateSessionInvalidRecoveryCodeError =>
+  typeof value === "object" &&
+  value !== null &&
+  "_tag" in value &&
+  value["_tag"] === "PrivateSessionInvalidRecoveryCodeError"
+
+export type PrivateSessionNotFoundError = {
+  readonly _tag: "PrivateSessionNotFoundError"
+  readonly sessionID: string
+  readonly message: string
+}
+export const isPrivateSessionNotFoundError = (value: unknown): value is PrivateSessionNotFoundError =>
+  typeof value === "object" && value !== null && "_tag" in value && value["_tag"] === "PrivateSessionNotFoundError"
+
+export type PrivateSessionCorruptError = {
+  readonly _tag: "PrivateSessionCorruptError"
+  readonly sessionID: string
+  readonly message: string
+}
+export const isPrivateSessionCorruptError = (value: unknown): value is PrivateSessionCorruptError =>
+  typeof value === "object" && value !== null && "_tag" in value && value["_tag"] === "PrivateSessionCorruptError"
+
+export type PrivateSessionLockedError = {
+  readonly _tag: "PrivateSessionLockedError"
+  readonly sessionID: string
+  readonly message: string
+}
+export const isPrivateSessionLockedError = (value: unknown): value is PrivateSessionLockedError =>
+  typeof value === "object" && value !== null && "_tag" in value && value["_tag"] === "PrivateSessionLockedError"
+
+export type PrivateSessionBlobNotFoundError = {
+  readonly _tag: "PrivateSessionBlobNotFoundError"
+  readonly sessionID: string
+  readonly blobID: string
+  readonly message: string
+}
+export const isPrivateSessionBlobNotFoundError = (value: unknown): value is PrivateSessionBlobNotFoundError =>
+  typeof value === "object" && value !== null && "_tag" in value && value["_tag"] === "PrivateSessionBlobNotFoundError"
+
 export type PermissionSavedNotFoundError = {
   readonly _tag: "PermissionSavedNotFoundError"
   readonly id: string
@@ -5076,6 +5192,230 @@ export type ProjectUpdateInput = {
 }
 
 export type ProjectUpdateOutput = Project
+
+export type PrivateSessionListOutput = { data: Array<PrivateSessionSummary> }["data"]
+
+export type PrivateSessionGetInput = { readonly sessionID: string }
+
+export type PrivateSessionGetOutput = { data: PrivateSessionSummary | null }["data"]
+
+export type PrivateSessionCreateInput = {
+  readonly id?: string | undefined
+  readonly day?: string | undefined
+  readonly password: string
+  readonly title: string
+  readonly directory: string
+  readonly model?:
+    | { readonly providerID: string; readonly id: string; readonly variant?: string | undefined }
+    | undefined
+  readonly agent?: string | undefined
+  readonly parentID?: string | undefined
+  readonly kdf?:
+    | {
+        readonly memory?: number | undefined
+        readonly passes?: number | undefined
+        readonly parallelism?: number | undefined
+      }
+    | undefined
+  readonly salt?: string | undefined
+}
+
+export type PrivateSessionCreateOutput = { data: PrivateSessionSummary }["data"]
+
+export type PrivateSessionUnlockInput = {
+  readonly sessionID: string
+  readonly password: string
+  readonly autoLockMs?: number | undefined
+}
+
+export type PrivateSessionUnlockOutput = { data: PrivateSessionMetadata }["data"]
+
+export type PrivateSessionLockInput = { readonly sessionID: string }
+
+export type PrivateSessionLockOutput = void
+
+export type PrivateSessionLockAllOutput = void
+
+export type PrivateSessionMetadataInput = { readonly sessionID: string }
+
+export type PrivateSessionMetadataOutput = { data: PrivateSessionMetadata }["data"]
+
+export type PrivateSessionMessagesInput = { readonly sessionID: string }
+
+export type PrivateSessionMessagesOutput = { data: Array<PrivateSessionMessageContent> }["data"]
+
+export type PrivateSessionAppendMessageInput = {
+  readonly sessionID: string
+  readonly id?: string | undefined
+  readonly role: "user" | "assistant" | "system"
+  readonly text: string
+  readonly metadata?: unknown | undefined
+  readonly time?: number | undefined
+}
+
+export type PrivateSessionAppendMessageOutput = { data: PrivateSessionMessageContent }["data"]
+
+export type PrivateSessionExportInput = { readonly sessionID: string }
+
+export type PrivateSessionExportOutput = { data: PrivateSessionExportBundle }["data"]
+
+export type PrivateSessionImportInput = {
+  readonly bundle: {
+    readonly format: "opencode-private-session"
+    readonly version: 1
+    readonly session: { readonly id: string; readonly day: string }
+    readonly keySlot: {
+      readonly v: 1
+      readonly alg: "argon2id"
+      readonly params: { readonly memory: number; readonly passes: number; readonly parallelism: number }
+      readonly salt: string
+      readonly dek: { readonly v: 1; readonly alg: "aes-256-gcm"; readonly nonce: string; readonly ciphertext: string }
+    }
+    readonly metadata: {
+      readonly v: 1
+      readonly alg: "aes-256-gcm"
+      readonly nonce: string
+      readonly ciphertext: string
+    }
+    readonly messages: ReadonlyArray<{
+      readonly id: string
+      readonly seq: number
+      readonly envelope: {
+        readonly v: 1
+        readonly alg: "aes-256-gcm"
+        readonly nonce: string
+        readonly ciphertext: string
+      }
+    }>
+    readonly blobs?:
+      | ReadonlyArray<{
+          readonly id: string
+          readonly seq: number
+          readonly metadata: {
+            readonly v: 1
+            readonly alg: "aes-256-gcm"
+            readonly nonce: string
+            readonly ciphertext: string
+          }
+          readonly content: {
+            readonly v: 1
+            readonly alg: "aes-256-gcm"
+            readonly nonce: string
+            readonly ciphertext: string
+          }
+        }>
+      | undefined
+  }
+}
+
+export type PrivateSessionImportOutput = { data: PrivateSessionSummary }["data"]
+
+export type PrivateSessionRemoveInput = { readonly sessionID: string }
+
+export type PrivateSessionRemoveOutput = void
+
+export type PrivateSessionPutBlobInput = {
+  readonly sessionID: string
+  readonly id?: string | undefined
+  readonly name?: string | undefined
+  readonly mime?: string | undefined
+  readonly metadata?: unknown | undefined
+  readonly data: string
+}
+
+export type PrivateSessionPutBlobOutput = { data: PrivateSessionBlobInfo }["data"]
+
+export type PrivateSessionListBlobsInput = { readonly sessionID: string }
+
+export type PrivateSessionListBlobsOutput = { data: Array<PrivateSessionBlobInfo> }["data"]
+
+export type PrivateSessionGetBlobInput = { readonly sessionID: string; readonly blobID: string }
+
+export type PrivateSessionGetBlobOutput = { data: { info: PrivateSessionBlobInfo; data: string } }["data"]
+
+export type PrivateSessionRemoveBlobInput = { readonly sessionID: string; readonly blobID: string }
+
+export type PrivateSessionRemoveBlobOutput = void
+
+export type PrivateSessionCreateRecoveryInput = {
+  readonly sessionID: string
+  readonly password: string
+  readonly kdf?:
+    | {
+        readonly memory?: number | undefined
+        readonly passes?: number | undefined
+        readonly parallelism?: number | undefined
+      }
+    | undefined
+  readonly salt?: string | undefined
+}
+
+export type PrivateSessionCreateRecoveryOutput = { data: { code: string } }["data"]
+
+export type PrivateSessionRecoverInput = {
+  readonly sessionID: string
+  readonly recoveryCode: string
+  readonly newPassword: string
+  readonly kdf?:
+    | {
+        readonly memory?: number | undefined
+        readonly passes?: number | undefined
+        readonly parallelism?: number | undefined
+      }
+    | undefined
+  readonly salt?: string | undefined
+}
+
+export type PrivateSessionRecoverOutput = void
+
+export type PrivateSessionChangePasswordInput = {
+  readonly sessionID: string
+  readonly oldPassword: string
+  readonly newPassword: string
+  readonly kdf?:
+    | {
+        readonly memory?: number | undefined
+        readonly passes?: number | undefined
+        readonly parallelism?: number | undefined
+      }
+    | undefined
+  readonly salt?: string | undefined
+}
+
+export type PrivateSessionChangePasswordOutput = void
+
+export type PrivateSessionRotateInput = {
+  readonly sessionID: string
+  readonly password: string
+  readonly newPassword?: string | undefined
+  readonly recoveryCode?: string | undefined
+  readonly kdf?:
+    | {
+        readonly memory?: number | undefined
+        readonly passes?: number | undefined
+        readonly parallelism?: number | undefined
+      }
+    | undefined
+  readonly salt?: string | undefined
+}
+
+export type PrivateSessionRotateOutput = { data: PrivateSessionSummary }["data"]
+
+export type PrivateSessionConvertInput = {
+  readonly sessionID: string
+  readonly password: string
+  readonly day?: string | undefined
+  readonly kdf?:
+    | {
+        readonly memory?: number | undefined
+        readonly passes?: number | undefined
+        readonly parallelism?: number | undefined
+      }
+    | undefined
+  readonly salt?: string | undefined
+}
+
+export type PrivateSessionConvertOutput = { data: PrivateSessionSummary }["data"]
 
 export type FormListInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
 

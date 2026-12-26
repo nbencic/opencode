@@ -18,6 +18,7 @@ import { ServerHandler } from "./handlers/server"
 import { DebugHandler } from "./handlers/debug"
 import { PtyHandler } from "./handlers/pty"
 import { PersistentPtyHandler } from "./handlers/persistent-pty"
+import { PrivateSessionHandler } from "./handlers/private-session"
 import { ShellHandler } from "./handlers/shell"
 import { ReferenceHandler } from "./handlers/reference"
 import { LocationHandler } from "./handlers/location"
@@ -64,6 +65,7 @@ export const handlers = Layer.mergeAll(
   EventHandler.pipe(Layer.provide(EventFeed.layer(SpaceStore.extension))),
   PtyHandler,
   PersistentPtyHandler,
+  PrivateSessionHandler,
   ShellHandler,
   ReferenceHandler,
   WorktreeHandler,

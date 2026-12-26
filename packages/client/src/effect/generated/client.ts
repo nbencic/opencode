@@ -197,6 +197,46 @@ import type {
   ProjectListOutput,
   ProjectUpdateInput,
   ProjectUpdateOutput,
+  PrivateSessionListOutput,
+  PrivateSessionGetInput,
+  PrivateSessionGetOutput,
+  PrivateSessionCreateInput,
+  PrivateSessionCreateOutput,
+  PrivateSessionUnlockInput,
+  PrivateSessionUnlockOutput,
+  PrivateSessionLockInput,
+  PrivateSessionLockOutput,
+  PrivateSessionLockAllOutput,
+  PrivateSessionMetadataInput,
+  PrivateSessionMetadataOutput,
+  PrivateSessionMessagesInput,
+  PrivateSessionMessagesOutput,
+  PrivateSessionAppendMessageInput,
+  PrivateSessionAppendMessageOutput,
+  PrivateSessionExportInput,
+  PrivateSessionExportOutput,
+  PrivateSessionImportInput,
+  PrivateSessionImportOutput,
+  PrivateSessionRemoveInput,
+  PrivateSessionRemoveOutput,
+  PrivateSessionPutBlobInput,
+  PrivateSessionPutBlobOutput,
+  PrivateSessionListBlobsInput,
+  PrivateSessionListBlobsOutput,
+  PrivateSessionGetBlobInput,
+  PrivateSessionGetBlobOutput,
+  PrivateSessionRemoveBlobInput,
+  PrivateSessionRemoveBlobOutput,
+  PrivateSessionCreateRecoveryInput,
+  PrivateSessionCreateRecoveryOutput,
+  PrivateSessionRecoverInput,
+  PrivateSessionRecoverOutput,
+  PrivateSessionChangePasswordInput,
+  PrivateSessionChangePasswordOutput,
+  PrivateSessionRotateInput,
+  PrivateSessionRotateOutput,
+  PrivateSessionConvertInput,
+  PrivateSessionConvertOutput,
   FormListInput,
   FormListOutput,
   PermissionRequestListInput,
@@ -1474,6 +1514,261 @@ const adaptGroupProject = (raw: RawClient["server.project"]) => ({
   update: EndpointProjectUpdate(raw),
 })
 
+const EndpointPrivateSessionList = (raw: RawClient["server.privateSession"]) => () =>
+  preserveEffect<PrivateSessionListOutput>()(
+    raw["privateSession.list"]({}).pipe(
+      Effect.mapError(mapClientError),
+      Effect.map((value) => value.data),
+    ),
+  )
+
+const EndpointPrivateSessionGet = (raw: RawClient["server.privateSession"]) => (input: PrivateSessionGetInput) =>
+  preserveEffect<PrivateSessionGetOutput>()(
+    raw["privateSession.get"]({ params: { sessionID: input["sessionID"] } }).pipe(
+      Effect.mapError(mapClientError),
+      Effect.map((value) => value.data),
+    ),
+  )
+
+const EndpointPrivateSessionCreate = (raw: RawClient["server.privateSession"]) => (input: PrivateSessionCreateInput) =>
+  preserveEffect<PrivateSessionCreateOutput>()(
+    raw["privateSession.create"]({
+      payload: {
+        id: input["id"],
+        day: input["day"],
+        password: input["password"],
+        title: input["title"],
+        directory: input["directory"],
+        model: input["model"],
+        agent: input["agent"],
+        parentID: input["parentID"],
+        kdf: input["kdf"],
+        salt: input["salt"],
+      },
+    }).pipe(
+      Effect.mapError(mapClientError),
+      Effect.map((value) => value.data),
+    ),
+  )
+
+const EndpointPrivateSessionUnlock = (raw: RawClient["server.privateSession"]) => (input: PrivateSessionUnlockInput) =>
+  preserveEffect<PrivateSessionUnlockOutput>()(
+    raw["privateSession.unlock"]({
+      params: { sessionID: input["sessionID"] },
+      payload: { password: input["password"], autoLockMs: input["autoLockMs"] },
+    }).pipe(
+      Effect.mapError(mapClientError),
+      Effect.map((value) => value.data),
+    ),
+  )
+
+const EndpointPrivateSessionLock = (raw: RawClient["server.privateSession"]) => (input: PrivateSessionLockInput) =>
+  preserveEffect<PrivateSessionLockOutput>()(
+    raw["privateSession.lock"]({ params: { sessionID: input["sessionID"] } }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointPrivateSessionLockAll = (raw: RawClient["server.privateSession"]) => () =>
+  preserveEffect<PrivateSessionLockAllOutput>()(raw["privateSession.lockAll"]({}).pipe(Effect.mapError(mapClientError)))
+
+const EndpointPrivateSessionMetadata =
+  (raw: RawClient["server.privateSession"]) => (input: PrivateSessionMetadataInput) =>
+    preserveEffect<PrivateSessionMetadataOutput>()(
+      raw["privateSession.metadata"]({ params: { sessionID: input["sessionID"] } }).pipe(
+        Effect.mapError(mapClientError),
+        Effect.map((value) => value.data),
+      ),
+    )
+
+const EndpointPrivateSessionMessages =
+  (raw: RawClient["server.privateSession"]) => (input: PrivateSessionMessagesInput) =>
+    preserveEffect<PrivateSessionMessagesOutput>()(
+      raw["privateSession.messages"]({ params: { sessionID: input["sessionID"] } }).pipe(
+        Effect.mapError(mapClientError),
+        Effect.map((value) => value.data),
+      ),
+    )
+
+const EndpointPrivateSessionAppendMessage =
+  (raw: RawClient["server.privateSession"]) => (input: PrivateSessionAppendMessageInput) =>
+    preserveEffect<PrivateSessionAppendMessageOutput>()(
+      raw["privateSession.appendMessage"]({
+        params: { sessionID: input["sessionID"] },
+        payload: {
+          id: input["id"],
+          role: input["role"],
+          text: input["text"],
+          metadata: input["metadata"],
+          time: input["time"],
+        },
+      }).pipe(
+        Effect.mapError(mapClientError),
+        Effect.map((value) => value.data),
+      ),
+    )
+
+const EndpointPrivateSessionExport = (raw: RawClient["server.privateSession"]) => (input: PrivateSessionExportInput) =>
+  preserveEffect<PrivateSessionExportOutput>()(
+    raw["privateSession.export"]({ params: { sessionID: input["sessionID"] } }).pipe(
+      Effect.mapError(mapClientError),
+      Effect.map((value) => value.data),
+    ),
+  )
+
+const EndpointPrivateSessionImport = (raw: RawClient["server.privateSession"]) => (input: PrivateSessionImportInput) =>
+  preserveEffect<PrivateSessionImportOutput>()(
+    raw["privateSession.import"]({ payload: { bundle: input["bundle"] } }).pipe(
+      Effect.mapError(mapClientError),
+      Effect.map((value) => value.data),
+    ),
+  )
+
+const EndpointPrivateSessionRemove = (raw: RawClient["server.privateSession"]) => (input: PrivateSessionRemoveInput) =>
+  preserveEffect<PrivateSessionRemoveOutput>()(
+    raw["privateSession.remove"]({ params: { sessionID: input["sessionID"] } }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointPrivateSessionPutBlob =
+  (raw: RawClient["server.privateSession"]) => (input: PrivateSessionPutBlobInput) =>
+    preserveEffect<PrivateSessionPutBlobOutput>()(
+      raw["privateSession.putBlob"]({
+        params: { sessionID: input["sessionID"] },
+        payload: {
+          id: input["id"],
+          name: input["name"],
+          mime: input["mime"],
+          metadata: input["metadata"],
+          data: input["data"],
+        },
+      }).pipe(
+        Effect.mapError(mapClientError),
+        Effect.map((value) => value.data),
+      ),
+    )
+
+const EndpointPrivateSessionListBlobs =
+  (raw: RawClient["server.privateSession"]) => (input: PrivateSessionListBlobsInput) =>
+    preserveEffect<PrivateSessionListBlobsOutput>()(
+      raw["privateSession.listBlobs"]({ params: { sessionID: input["sessionID"] } }).pipe(
+        Effect.mapError(mapClientError),
+        Effect.map((value) => value.data),
+      ),
+    )
+
+const EndpointPrivateSessionGetBlob =
+  (raw: RawClient["server.privateSession"]) => (input: PrivateSessionGetBlobInput) =>
+    preserveEffect<PrivateSessionGetBlobOutput>()(
+      raw["privateSession.getBlob"]({ params: { sessionID: input["sessionID"], blobID: input["blobID"] } }).pipe(
+        Effect.mapError(mapClientError),
+        Effect.map((value) => value.data),
+      ),
+    )
+
+const EndpointPrivateSessionRemoveBlob =
+  (raw: RawClient["server.privateSession"]) => (input: PrivateSessionRemoveBlobInput) =>
+    preserveEffect<PrivateSessionRemoveBlobOutput>()(
+      raw["privateSession.removeBlob"]({ params: { sessionID: input["sessionID"], blobID: input["blobID"] } }).pipe(
+        Effect.mapError(mapClientError),
+      ),
+    )
+
+const EndpointPrivateSessionCreateRecovery =
+  (raw: RawClient["server.privateSession"]) => (input: PrivateSessionCreateRecoveryInput) =>
+    preserveEffect<PrivateSessionCreateRecoveryOutput>()(
+      raw["privateSession.createRecovery"]({
+        params: { sessionID: input["sessionID"] },
+        payload: { password: input["password"], kdf: input["kdf"], salt: input["salt"] },
+      }).pipe(
+        Effect.mapError(mapClientError),
+        Effect.map((value) => value.data),
+      ),
+    )
+
+const EndpointPrivateSessionRecover =
+  (raw: RawClient["server.privateSession"]) => (input: PrivateSessionRecoverInput) =>
+    preserveEffect<PrivateSessionRecoverOutput>()(
+      raw["privateSession.recover"]({
+        params: { sessionID: input["sessionID"] },
+        payload: {
+          recoveryCode: input["recoveryCode"],
+          newPassword: input["newPassword"],
+          kdf: input["kdf"],
+          salt: input["salt"],
+        },
+      }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointPrivateSessionChangePassword =
+  (raw: RawClient["server.privateSession"]) => (input: PrivateSessionChangePasswordInput) =>
+    preserveEffect<PrivateSessionChangePasswordOutput>()(
+      raw["privateSession.changePassword"]({
+        params: { sessionID: input["sessionID"] },
+        payload: {
+          oldPassword: input["oldPassword"],
+          newPassword: input["newPassword"],
+          kdf: input["kdf"],
+          salt: input["salt"],
+        },
+      }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointPrivateSessionRotate = (raw: RawClient["server.privateSession"]) => (input: PrivateSessionRotateInput) =>
+  preserveEffect<PrivateSessionRotateOutput>()(
+    raw["privateSession.rotate"]({
+      params: { sessionID: input["sessionID"] },
+      payload: {
+        password: input["password"],
+        newPassword: input["newPassword"],
+        recoveryCode: input["recoveryCode"],
+        kdf: input["kdf"],
+        salt: input["salt"],
+      },
+    }).pipe(
+      Effect.mapError(mapClientError),
+      Effect.map((value) => value.data),
+    ),
+  )
+
+const EndpointPrivateSessionConvert =
+  (raw: RawClient["server.privateSession"]) => (input: PrivateSessionConvertInput) =>
+    preserveEffect<PrivateSessionConvertOutput>()(
+      raw["privateSession.convert"]({
+        payload: {
+          sessionID: input["sessionID"],
+          password: input["password"],
+          day: input["day"],
+          kdf: input["kdf"],
+          salt: input["salt"],
+        },
+      }).pipe(
+        Effect.mapError(mapClientError),
+        Effect.map((value) => value.data),
+      ),
+    )
+
+const adaptGroupPrivateSession = (raw: RawClient["server.privateSession"]) => ({
+  list: EndpointPrivateSessionList(raw),
+  get: EndpointPrivateSessionGet(raw),
+  create: EndpointPrivateSessionCreate(raw),
+  unlock: EndpointPrivateSessionUnlock(raw),
+  lock: EndpointPrivateSessionLock(raw),
+  lockAll: EndpointPrivateSessionLockAll(raw),
+  metadata: EndpointPrivateSessionMetadata(raw),
+  messages: EndpointPrivateSessionMessages(raw),
+  appendMessage: EndpointPrivateSessionAppendMessage(raw),
+  export: EndpointPrivateSessionExport(raw),
+  import: EndpointPrivateSessionImport(raw),
+  remove: EndpointPrivateSessionRemove(raw),
+  putBlob: EndpointPrivateSessionPutBlob(raw),
+  listBlobs: EndpointPrivateSessionListBlobs(raw),
+  getBlob: EndpointPrivateSessionGetBlob(raw),
+  removeBlob: EndpointPrivateSessionRemoveBlob(raw),
+  createRecovery: EndpointPrivateSessionCreateRecovery(raw),
+  recover: EndpointPrivateSessionRecover(raw),
+  changePassword: EndpointPrivateSessionChangePassword(raw),
+  rotate: EndpointPrivateSessionRotate(raw),
+  convert: EndpointPrivateSessionConvert(raw),
+})
+
 const EndpointFormList = (raw: RawClient["server.form"]) => (input?: FormListInput) =>
   preserveEffect<FormListOutput>()(
     raw["form.list"]({ query: { location: input?.["location"] } }).pipe(Effect.mapError(mapClientError)),
@@ -2535,6 +2830,7 @@ const adaptClient = (raw: RawClient) => {
     mcp: adaptGroupMcp(raw["server.mcp"]),
     credential: adaptGroupCredential(raw["server.credential"]),
     project: adaptGroupProject(raw["server.project"]),
+    privateSession: adaptGroupPrivateSession(raw["server.privateSession"]),
     form: adaptGroupForm(raw["server.form"]),
     permission: adaptGroupPermission(raw["server.permission"]),
     file: adaptGroupFile(raw["server.fs"]),

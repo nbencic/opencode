@@ -34,6 +34,7 @@ import type { Provider } from "@opencode/schema/provider"
 import type { Integration } from "@opencode/schema/integration"
 import type { Mcp } from "@opencode/schema/mcp"
 import type { PtyTicket } from "@opencode/schema/pty-ticket"
+import type { PrivateSessionSchema } from "@opencode/schema/private-session"
 import type { PermissionSaved } from "@opencode/schema/permission-saved"
 import type { FileSystem } from "@opencode/schema/filesystem"
 import type { Command } from "@opencode/schema/command"
@@ -2058,6 +2059,247 @@ export interface ProjectApi<E = never> {
   readonly update: ProjectUpdateOperation<E>
 }
 
+export type PrivateSessionListOutput = ReadonlyArray<PrivateSessionSchema.Summary>
+export type PrivateSessionListOperation<E = never> = () => Effect.Effect<PrivateSessionListOutput, E>
+
+export type PrivateSessionGetInput = { readonly sessionID: string }
+export type PrivateSessionGetOutput = PrivateSessionSchema.Summary | null
+export type PrivateSessionGetOperation<E = never> = (
+  input: PrivateSessionGetInput,
+) => Effect.Effect<PrivateSessionGetOutput, E>
+
+export type PrivateSessionCreateInput = {
+  readonly id?: string | undefined
+  readonly day?: string | undefined
+  readonly password: string
+  readonly title: string
+  readonly directory: string
+  readonly model?:
+    | { readonly providerID: string; readonly id: string; readonly variant?: string | undefined }
+    | undefined
+  readonly agent?: string | undefined
+  readonly parentID?: string | undefined
+  readonly kdf?:
+    | {
+        readonly memory?: number | undefined
+        readonly passes?: number | undefined
+        readonly parallelism?: number | undefined
+      }
+    | undefined
+  readonly salt?: string | undefined
+}
+export type PrivateSessionCreateOutput = PrivateSessionSchema.Summary
+export type PrivateSessionCreateOperation<E = never> = (
+  input: PrivateSessionCreateInput,
+) => Effect.Effect<PrivateSessionCreateOutput, E>
+
+export type PrivateSessionUnlockInput = {
+  readonly sessionID: string
+  readonly password: string
+  readonly autoLockMs?: number | undefined
+}
+export type PrivateSessionUnlockOutput = PrivateSessionSchema.Metadata
+export type PrivateSessionUnlockOperation<E = never> = (
+  input: PrivateSessionUnlockInput,
+) => Effect.Effect<PrivateSessionUnlockOutput, E>
+
+export type PrivateSessionLockInput = { readonly sessionID: string }
+export type PrivateSessionLockOutput = void
+export type PrivateSessionLockOperation<E = never> = (
+  input: PrivateSessionLockInput,
+) => Effect.Effect<PrivateSessionLockOutput, E>
+
+export type PrivateSessionLockAllOutput = void
+export type PrivateSessionLockAllOperation<E = never> = () => Effect.Effect<PrivateSessionLockAllOutput, E>
+
+export type PrivateSessionMetadataInput = { readonly sessionID: string }
+export type PrivateSessionMetadataOutput = PrivateSessionSchema.Metadata
+export type PrivateSessionMetadataOperation<E = never> = (
+  input: PrivateSessionMetadataInput,
+) => Effect.Effect<PrivateSessionMetadataOutput, E>
+
+export type PrivateSessionMessagesInput = { readonly sessionID: string }
+export type PrivateSessionMessagesOutput = ReadonlyArray<PrivateSessionSchema.MessageContent>
+export type PrivateSessionMessagesOperation<E = never> = (
+  input: PrivateSessionMessagesInput,
+) => Effect.Effect<PrivateSessionMessagesOutput, E>
+
+export type PrivateSessionAppendMessageInput = {
+  readonly sessionID: string
+  readonly id?: string | undefined
+  readonly role: PrivateSessionSchema.MessageRole
+  readonly text: string
+  readonly metadata?: unknown | undefined
+  readonly time?: number | undefined
+}
+export type PrivateSessionAppendMessageOutput = PrivateSessionSchema.MessageContent
+export type PrivateSessionAppendMessageOperation<E = never> = (
+  input: PrivateSessionAppendMessageInput,
+) => Effect.Effect<PrivateSessionAppendMessageOutput, E>
+
+export type PrivateSessionExportInput = { readonly sessionID: string }
+export type PrivateSessionExportOutput = PrivateSessionSchema.ExportBundle
+export type PrivateSessionExportOperation<E = never> = (
+  input: PrivateSessionExportInput,
+) => Effect.Effect<PrivateSessionExportOutput, E>
+
+export type PrivateSessionImportInput = { readonly bundle: PrivateSessionSchema.ExportBundle }
+export type PrivateSessionImportOutput = PrivateSessionSchema.Summary
+export type PrivateSessionImportOperation<E = never> = (
+  input: PrivateSessionImportInput,
+) => Effect.Effect<PrivateSessionImportOutput, E>
+
+export type PrivateSessionRemoveInput = { readonly sessionID: string }
+export type PrivateSessionRemoveOutput = void
+export type PrivateSessionRemoveOperation<E = never> = (
+  input: PrivateSessionRemoveInput,
+) => Effect.Effect<PrivateSessionRemoveOutput, E>
+
+export type PrivateSessionPutBlobInput = {
+  readonly sessionID: string
+  readonly id?: string | undefined
+  readonly name?: string | undefined
+  readonly mime?: string | undefined
+  readonly metadata?: unknown | undefined
+  readonly data: string
+}
+export type PrivateSessionPutBlobOutput = PrivateSessionSchema.BlobInfo
+export type PrivateSessionPutBlobOperation<E = never> = (
+  input: PrivateSessionPutBlobInput,
+) => Effect.Effect<PrivateSessionPutBlobOutput, E>
+
+export type PrivateSessionListBlobsInput = { readonly sessionID: string }
+export type PrivateSessionListBlobsOutput = ReadonlyArray<PrivateSessionSchema.BlobInfo>
+export type PrivateSessionListBlobsOperation<E = never> = (
+  input: PrivateSessionListBlobsInput,
+) => Effect.Effect<PrivateSessionListBlobsOutput, E>
+
+export type PrivateSessionGetBlobInput = { readonly sessionID: string; readonly blobID: string }
+export type PrivateSessionGetBlobOutput = { readonly info: PrivateSessionSchema.BlobInfo; readonly data: string }
+export type PrivateSessionGetBlobOperation<E = never> = (
+  input: PrivateSessionGetBlobInput,
+) => Effect.Effect<PrivateSessionGetBlobOutput, E>
+
+export type PrivateSessionRemoveBlobInput = { readonly sessionID: string; readonly blobID: string }
+export type PrivateSessionRemoveBlobOutput = void
+export type PrivateSessionRemoveBlobOperation<E = never> = (
+  input: PrivateSessionRemoveBlobInput,
+) => Effect.Effect<PrivateSessionRemoveBlobOutput, E>
+
+export type PrivateSessionCreateRecoveryInput = {
+  readonly sessionID: string
+  readonly password: string
+  readonly kdf?:
+    | {
+        readonly memory?: number | undefined
+        readonly passes?: number | undefined
+        readonly parallelism?: number | undefined
+      }
+    | undefined
+  readonly salt?: string | undefined
+}
+export type PrivateSessionCreateRecoveryOutput = { readonly code: string }
+export type PrivateSessionCreateRecoveryOperation<E = never> = (
+  input: PrivateSessionCreateRecoveryInput,
+) => Effect.Effect<PrivateSessionCreateRecoveryOutput, E>
+
+export type PrivateSessionRecoverInput = {
+  readonly sessionID: string
+  readonly recoveryCode: string
+  readonly newPassword: string
+  readonly kdf?:
+    | {
+        readonly memory?: number | undefined
+        readonly passes?: number | undefined
+        readonly parallelism?: number | undefined
+      }
+    | undefined
+  readonly salt?: string | undefined
+}
+export type PrivateSessionRecoverOutput = void
+export type PrivateSessionRecoverOperation<E = never> = (
+  input: PrivateSessionRecoverInput,
+) => Effect.Effect<PrivateSessionRecoverOutput, E>
+
+export type PrivateSessionChangePasswordInput = {
+  readonly sessionID: string
+  readonly oldPassword: string
+  readonly newPassword: string
+  readonly kdf?:
+    | {
+        readonly memory?: number | undefined
+        readonly passes?: number | undefined
+        readonly parallelism?: number | undefined
+      }
+    | undefined
+  readonly salt?: string | undefined
+}
+export type PrivateSessionChangePasswordOutput = void
+export type PrivateSessionChangePasswordOperation<E = never> = (
+  input: PrivateSessionChangePasswordInput,
+) => Effect.Effect<PrivateSessionChangePasswordOutput, E>
+
+export type PrivateSessionRotateInput = {
+  readonly sessionID: string
+  readonly password: string
+  readonly newPassword?: string | undefined
+  readonly recoveryCode?: string | undefined
+  readonly kdf?:
+    | {
+        readonly memory?: number | undefined
+        readonly passes?: number | undefined
+        readonly parallelism?: number | undefined
+      }
+    | undefined
+  readonly salt?: string | undefined
+}
+export type PrivateSessionRotateOutput = PrivateSessionSchema.Summary
+export type PrivateSessionRotateOperation<E = never> = (
+  input: PrivateSessionRotateInput,
+) => Effect.Effect<PrivateSessionRotateOutput, E>
+
+export type PrivateSessionConvertInput = {
+  readonly sessionID: string
+  readonly password: string
+  readonly day?: string | undefined
+  readonly kdf?:
+    | {
+        readonly memory?: number | undefined
+        readonly passes?: number | undefined
+        readonly parallelism?: number | undefined
+      }
+    | undefined
+  readonly salt?: string | undefined
+}
+export type PrivateSessionConvertOutput = PrivateSessionSchema.Summary
+export type PrivateSessionConvertOperation<E = never> = (
+  input: PrivateSessionConvertInput,
+) => Effect.Effect<PrivateSessionConvertOutput, E>
+
+export interface PrivateSessionApi<E = never> {
+  readonly list: PrivateSessionListOperation<E>
+  readonly get: PrivateSessionGetOperation<E>
+  readonly create: PrivateSessionCreateOperation<E>
+  readonly unlock: PrivateSessionUnlockOperation<E>
+  readonly lock: PrivateSessionLockOperation<E>
+  readonly lockAll: PrivateSessionLockAllOperation<E>
+  readonly metadata: PrivateSessionMetadataOperation<E>
+  readonly messages: PrivateSessionMessagesOperation<E>
+  readonly appendMessage: PrivateSessionAppendMessageOperation<E>
+  readonly export: PrivateSessionExportOperation<E>
+  readonly import: PrivateSessionImportOperation<E>
+  readonly remove: PrivateSessionRemoveOperation<E>
+  readonly putBlob: PrivateSessionPutBlobOperation<E>
+  readonly listBlobs: PrivateSessionListBlobsOperation<E>
+  readonly getBlob: PrivateSessionGetBlobOperation<E>
+  readonly removeBlob: PrivateSessionRemoveBlobOperation<E>
+  readonly createRecovery: PrivateSessionCreateRecoveryOperation<E>
+  readonly recover: PrivateSessionRecoverOperation<E>
+  readonly changePassword: PrivateSessionChangePasswordOperation<E>
+  readonly rotate: PrivateSessionRotateOperation<E>
+  readonly convert: PrivateSessionConvertOperation<E>
+}
+
 export type FormListInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
 export type FormListOutput = { readonly location: Location.PublicRef; readonly data: ReadonlyArray<Form.Info> }
 export type FormListOperation<E = never> = (input?: FormListInput) => Effect.Effect<FormListOutput, E>
@@ -3605,6 +3847,7 @@ export interface AppApi<E = never> {
   readonly mcp: McpApi<E>
   readonly credential: CredentialApi<E>
   readonly project: ProjectApi<E>
+  readonly privateSession: PrivateSessionApi<E>
   readonly form: FormApi<E>
   readonly permission: PermissionApi<E>
   readonly file: FileApi<E>

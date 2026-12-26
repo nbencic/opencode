@@ -33,6 +33,7 @@ import { Permission } from "@opencode/schema/permission"
 import { PermissionSaved } from "@opencode/schema/permission-saved"
 import { Plugin } from "@opencode/schema/plugin"
 import { Project } from "@opencode/schema/project"
+import { PrivateSessionSchema } from "@opencode/schema/private-session"
 import { Worktree } from "@opencode/schema/worktree"
 import { AgentAttachment, FileAttachment, Prompt, PromptMention } from "@opencode/schema/prompt"
 import { PromptInput } from "@opencode/schema/prompt-input"
@@ -97,6 +98,7 @@ const effectTypeReferences = [
   ...namespaceTypes("PermissionSaved", "@opencode/schema/permission-saved", PermissionSaved),
   ...namespaceTypes("Plugin", "@opencode/schema/plugin", Plugin),
   ...namespaceTypes("Project", "@opencode/schema/project", Project),
+  ...namespaceTypes("PrivateSessionSchema", "@opencode/schema/private-session", PrivateSessionSchema),
   ...namespaceTypes("Worktree", "@opencode/schema/worktree", Worktree),
   ...namespaceTypes("PromptInput", "@opencode/schema/prompt-input", PromptInput),
   ...namespaceTypes("Provider", "@opencode/schema/provider", Provider),

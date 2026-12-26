@@ -191,6 +191,46 @@ import type {
   ProjectListOutput,
   ProjectUpdateInput,
   ProjectUpdateOutput,
+  PrivateSessionListOutput,
+  PrivateSessionGetInput,
+  PrivateSessionGetOutput,
+  PrivateSessionCreateInput,
+  PrivateSessionCreateOutput,
+  PrivateSessionUnlockInput,
+  PrivateSessionUnlockOutput,
+  PrivateSessionLockInput,
+  PrivateSessionLockOutput,
+  PrivateSessionLockAllOutput,
+  PrivateSessionMetadataInput,
+  PrivateSessionMetadataOutput,
+  PrivateSessionMessagesInput,
+  PrivateSessionMessagesOutput,
+  PrivateSessionAppendMessageInput,
+  PrivateSessionAppendMessageOutput,
+  PrivateSessionExportInput,
+  PrivateSessionExportOutput,
+  PrivateSessionImportInput,
+  PrivateSessionImportOutput,
+  PrivateSessionRemoveInput,
+  PrivateSessionRemoveOutput,
+  PrivateSessionPutBlobInput,
+  PrivateSessionPutBlobOutput,
+  PrivateSessionListBlobsInput,
+  PrivateSessionListBlobsOutput,
+  PrivateSessionGetBlobInput,
+  PrivateSessionGetBlobOutput,
+  PrivateSessionRemoveBlobInput,
+  PrivateSessionRemoveBlobOutput,
+  PrivateSessionCreateRecoveryInput,
+  PrivateSessionCreateRecoveryOutput,
+  PrivateSessionRecoverInput,
+  PrivateSessionRecoverOutput,
+  PrivateSessionChangePasswordInput,
+  PrivateSessionChangePasswordOutput,
+  PrivateSessionRotateInput,
+  PrivateSessionRotateOutput,
+  PrivateSessionConvertInput,
+  PrivateSessionConvertOutput,
   FormListInput,
   FormListOutput,
   PermissionRequestListInput,
@@ -2741,6 +2781,294 @@ export function make(options: ClientOptions) {
           },
           requestOptions,
         ),
+    },
+    privateSession: {
+      list: (requestOptions?: RequestOptions) =>
+        request<{ readonly data: PrivateSessionListOutput }>(
+          {
+            method: "GET",
+            path: `/api/private-session`,
+            successStatus: 200,
+            declaredStatuses: [400, 401],
+            empty: false,
+          },
+          requestOptions,
+        ).then((value) => value.data),
+      get: (input: PrivateSessionGetInput, requestOptions?: RequestOptions) =>
+        request<{ readonly data: PrivateSessionGetOutput }>(
+          {
+            method: "GET",
+            path: `/api/private-session/${encodeURIComponent(input.sessionID)}`,
+            successStatus: 200,
+            declaredStatuses: [400, 401],
+            empty: false,
+          },
+          requestOptions,
+        ).then((value) => value.data),
+      create: (input: PrivateSessionCreateInput, requestOptions?: RequestOptions) =>
+        request<{ readonly data: PrivateSessionCreateOutput }>(
+          {
+            method: "POST",
+            path: `/api/private-session`,
+            body: {
+              id: input["id"],
+              day: input["day"],
+              password: input["password"],
+              title: input["title"],
+              directory: input["directory"],
+              model: input["model"],
+              agent: input["agent"],
+              parentID: input["parentID"],
+              kdf: input["kdf"],
+              salt: input["salt"],
+            },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 409],
+            empty: false,
+          },
+          requestOptions,
+        ).then((value) => value.data),
+      unlock: (input: PrivateSessionUnlockInput, requestOptions?: RequestOptions) =>
+        request<{ readonly data: PrivateSessionUnlockOutput }>(
+          {
+            method: "POST",
+            path: `/api/private-session/${encodeURIComponent(input.sessionID)}/unlock`,
+            body: { password: input["password"], autoLockMs: input["autoLockMs"] },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 403, 404, 422],
+            empty: false,
+          },
+          requestOptions,
+        ).then((value) => value.data),
+      lock: (input: PrivateSessionLockInput, requestOptions?: RequestOptions) =>
+        request<PrivateSessionLockOutput>(
+          {
+            method: "POST",
+            path: `/api/private-session/${encodeURIComponent(input.sessionID)}/lock`,
+            successStatus: 204,
+            declaredStatuses: [400, 401],
+            empty: true,
+          },
+          requestOptions,
+        ),
+      lockAll: (requestOptions?: RequestOptions) =>
+        request<PrivateSessionLockAllOutput>(
+          {
+            method: "POST",
+            path: `/api/private-session/lock-all`,
+            successStatus: 204,
+            declaredStatuses: [400, 401],
+            empty: true,
+          },
+          requestOptions,
+        ),
+      metadata: (input: PrivateSessionMetadataInput, requestOptions?: RequestOptions) =>
+        request<{ readonly data: PrivateSessionMetadataOutput }>(
+          {
+            method: "GET",
+            path: `/api/private-session/${encodeURIComponent(input.sessionID)}/metadata`,
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404, 422, 423],
+            empty: false,
+          },
+          requestOptions,
+        ).then((value) => value.data),
+      messages: (input: PrivateSessionMessagesInput, requestOptions?: RequestOptions) =>
+        request<{ readonly data: PrivateSessionMessagesOutput }>(
+          {
+            method: "GET",
+            path: `/api/private-session/${encodeURIComponent(input.sessionID)}/messages`,
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404, 422, 423],
+            empty: false,
+          },
+          requestOptions,
+        ).then((value) => value.data),
+      appendMessage: (input: PrivateSessionAppendMessageInput, requestOptions?: RequestOptions) =>
+        request<{ readonly data: PrivateSessionAppendMessageOutput }>(
+          {
+            method: "POST",
+            path: `/api/private-session/${encodeURIComponent(input.sessionID)}/messages`,
+            body: {
+              id: input["id"],
+              role: input["role"],
+              text: input["text"],
+              metadata: input["metadata"],
+              time: input["time"],
+            },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404, 409, 422, 423],
+            empty: false,
+          },
+          requestOptions,
+        ).then((value) => value.data),
+      export: (input: PrivateSessionExportInput, requestOptions?: RequestOptions) =>
+        request<{ readonly data: PrivateSessionExportOutput }>(
+          {
+            method: "GET",
+            path: `/api/private-session/${encodeURIComponent(input.sessionID)}/export`,
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404],
+            empty: false,
+          },
+          requestOptions,
+        ).then((value) => value.data),
+      import: (input: PrivateSessionImportInput, requestOptions?: RequestOptions) =>
+        request<{ readonly data: PrivateSessionImportOutput }>(
+          {
+            method: "POST",
+            path: `/api/private-session/import`,
+            body: { bundle: input["bundle"] },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 409],
+            empty: false,
+          },
+          requestOptions,
+        ).then((value) => value.data),
+      remove: (input: PrivateSessionRemoveInput, requestOptions?: RequestOptions) =>
+        request<PrivateSessionRemoveOutput>(
+          {
+            method: "DELETE",
+            path: `/api/private-session/${encodeURIComponent(input.sessionID)}`,
+            successStatus: 204,
+            declaredStatuses: [400, 401, 404],
+            empty: true,
+          },
+          requestOptions,
+        ),
+      putBlob: (input: PrivateSessionPutBlobInput, requestOptions?: RequestOptions) =>
+        request<{ readonly data: PrivateSessionPutBlobOutput }>(
+          {
+            method: "POST",
+            path: `/api/private-session/${encodeURIComponent(input.sessionID)}/blobs`,
+            body: {
+              id: input["id"],
+              name: input["name"],
+              mime: input["mime"],
+              metadata: input["metadata"],
+              data: input["data"],
+            },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404, 409, 423],
+            empty: false,
+          },
+          requestOptions,
+        ).then((value) => value.data),
+      listBlobs: (input: PrivateSessionListBlobsInput, requestOptions?: RequestOptions) =>
+        request<{ readonly data: PrivateSessionListBlobsOutput }>(
+          {
+            method: "GET",
+            path: `/api/private-session/${encodeURIComponent(input.sessionID)}/blobs`,
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404, 422, 423],
+            empty: false,
+          },
+          requestOptions,
+        ).then((value) => value.data),
+      getBlob: (input: PrivateSessionGetBlobInput, requestOptions?: RequestOptions) =>
+        request<{ readonly data: PrivateSessionGetBlobOutput }>(
+          {
+            method: "GET",
+            path: `/api/private-session/${encodeURIComponent(input.sessionID)}/blobs/${encodeURIComponent(input.blobID)}`,
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404, 422, 423],
+            empty: false,
+          },
+          requestOptions,
+        ).then((value) => value.data),
+      removeBlob: (input: PrivateSessionRemoveBlobInput, requestOptions?: RequestOptions) =>
+        request<PrivateSessionRemoveBlobOutput>(
+          {
+            method: "DELETE",
+            path: `/api/private-session/${encodeURIComponent(input.sessionID)}/blobs/${encodeURIComponent(input.blobID)}`,
+            successStatus: 204,
+            declaredStatuses: [400, 401, 404, 423],
+            empty: true,
+          },
+          requestOptions,
+        ),
+      createRecovery: (input: PrivateSessionCreateRecoveryInput, requestOptions?: RequestOptions) =>
+        request<{ readonly data: PrivateSessionCreateRecoveryOutput }>(
+          {
+            method: "POST",
+            path: `/api/private-session/${encodeURIComponent(input.sessionID)}/recovery`,
+            body: { password: input["password"], kdf: input["kdf"], salt: input["salt"] },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 403, 404, 422],
+            empty: false,
+          },
+          requestOptions,
+        ).then((value) => value.data),
+      recover: (input: PrivateSessionRecoverInput, requestOptions?: RequestOptions) =>
+        request<PrivateSessionRecoverOutput>(
+          {
+            method: "POST",
+            path: `/api/private-session/${encodeURIComponent(input.sessionID)}/recover`,
+            body: {
+              recoveryCode: input["recoveryCode"],
+              newPassword: input["newPassword"],
+              kdf: input["kdf"],
+              salt: input["salt"],
+            },
+            successStatus: 204,
+            declaredStatuses: [400, 401, 403, 404, 422],
+            empty: true,
+          },
+          requestOptions,
+        ),
+      changePassword: (input: PrivateSessionChangePasswordInput, requestOptions?: RequestOptions) =>
+        request<PrivateSessionChangePasswordOutput>(
+          {
+            method: "POST",
+            path: `/api/private-session/${encodeURIComponent(input.sessionID)}/password`,
+            body: {
+              oldPassword: input["oldPassword"],
+              newPassword: input["newPassword"],
+              kdf: input["kdf"],
+              salt: input["salt"],
+            },
+            successStatus: 204,
+            declaredStatuses: [400, 401, 403, 404, 422],
+            empty: true,
+          },
+          requestOptions,
+        ),
+      rotate: (input: PrivateSessionRotateInput, requestOptions?: RequestOptions) =>
+        request<{ readonly data: PrivateSessionRotateOutput }>(
+          {
+            method: "POST",
+            path: `/api/private-session/${encodeURIComponent(input.sessionID)}/rotate`,
+            body: {
+              password: input["password"],
+              newPassword: input["newPassword"],
+              recoveryCode: input["recoveryCode"],
+              kdf: input["kdf"],
+              salt: input["salt"],
+            },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 403, 404, 422],
+            empty: false,
+          },
+          requestOptions,
+        ).then((value) => value.data),
+      convert: (input: PrivateSessionConvertInput, requestOptions?: RequestOptions) =>
+        request<{ readonly data: PrivateSessionConvertOutput }>(
+          {
+            method: "POST",
+            path: `/api/private-session/convert`,
+            body: {
+              sessionID: input["sessionID"],
+              password: input["password"],
+              day: input["day"],
+              kdf: input["kdf"],
+              salt: input["salt"],
+            },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 404, 409],
+            empty: false,
+          },
+          requestOptions,
+        ).then((value) => value.data),
     },
     form: {
       list: (input?: FormListInput, requestOptions?: RequestOptions) =>

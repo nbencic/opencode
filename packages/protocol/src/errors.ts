@@ -396,3 +396,58 @@ export class PushDeviceNotFoundError extends Schema.TaggedError<PushDeviceNotFou
   },
   { httpApiStatus: 404 },
 ) {}
+
+export class PrivateSessionNotFoundError extends Schema.TaggedError<PrivateSessionNotFoundError>()(
+  "PrivateSessionNotFoundError",
+  {
+    sessionID: Schema.String,
+    message: Schema.String,
+  },
+  { httpApiStatus: 404 },
+) {}
+
+export class PrivateSessionLockedError extends Schema.TaggedError<PrivateSessionLockedError>()(
+  "PrivateSessionLockedError",
+  {
+    sessionID: Schema.String,
+    message: Schema.String,
+  },
+  { httpApiStatus: 423 },
+) {}
+
+export class PrivateSessionInvalidPasswordError extends Schema.TaggedError<PrivateSessionInvalidPasswordError>()(
+  "PrivateSessionInvalidPasswordError",
+  {
+    sessionID: Schema.String,
+    message: Schema.String,
+  },
+  { httpApiStatus: 403 },
+) {}
+
+export class PrivateSessionInvalidRecoveryCodeError extends Schema.TaggedError<PrivateSessionInvalidRecoveryCodeError>()(
+  "PrivateSessionInvalidRecoveryCodeError",
+  {
+    sessionID: Schema.String,
+    message: Schema.String,
+  },
+  { httpApiStatus: 403 },
+) {}
+
+export class PrivateSessionCorruptError extends Schema.TaggedError<PrivateSessionCorruptError>()(
+  "PrivateSessionCorruptError",
+  {
+    sessionID: Schema.String,
+    message: Schema.String,
+  },
+  { httpApiStatus: 422 },
+) {}
+
+export class PrivateSessionBlobNotFoundError extends Schema.TaggedError<PrivateSessionBlobNotFoundError>()(
+  "PrivateSessionBlobNotFoundError",
+  {
+    sessionID: Schema.String,
+    blobID: Schema.String,
+    message: Schema.String,
+  },
+  { httpApiStatus: 404 },
+) {}
